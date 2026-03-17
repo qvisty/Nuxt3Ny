@@ -2,42 +2,64 @@
 export default defineNuxtConfig({
   devtools: { enabled: true },
 
-  // Runtime configuration - environment variables
+  // ── Modules ───────────────────────────────────────────────────────────────
+  modules: [
+    '@pinia/nuxt',    // Pinia state management
+    '@vueuse/nuxt',   // VueUse composables (auto-importeret)
+    '@nuxt/image',    // Optimerede billeder med <NuxtImg>
+  ],
+
+  // ── Runtime configuration ─────────────────────────────────────────────────
   runtimeConfig: {
-    // Private keys (server-side only)
     apiSecret: 'server-only-secret',
-    // Public keys (exposed to client)
     public: {
       appName: 'Nuxt 3 Demo',
-      version: '1.0.0',
+      version: '2.0.0',
     },
   },
 
-  // App metadata and SEO
+  // ── App-wide head + page/layout transitions ───────────────────────────────
   app: {
     head: {
       title: 'Nuxt 3 Demo – Selvdokumenterende demonstration',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        {
-          name: 'description',
-          content:
-            'En selvdokumenterende Nuxt 3-applikation der demonstrerer alle kernefunktioner.',
-        },
+        { name: 'description', content: 'En selvdokumenterende Nuxt 3-applikation der demonstrerer alle kernefunktioner.' },
       ],
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
     },
+
+    // Side-transitioner (CSS-klasser: .page-enter-*, .page-leave-*)
+    pageTransition: { name: 'page', mode: 'out-in' },
+
+    // Layout-transitioner
+    layoutTransition: { name: 'layout', mode: 'out-in' },
   },
 
-  // CSS
+  // ── Global CSS ────────────────────────────────────────────────────────────
   css: ['~/assets/css/main.css'],
 
-  // Modules
-  modules: [],
+  // ── Route Rules (hybrid rendering per URL) ────────────────────────────────
+  routeRules: {
+    // SSG: pre-renderes ved build → statisk HTML
+    '/':              { prerender: true },
+    // SWR: Stale-While-Revalidate cache (10 sekunder)
+    '/api/features':  { swr: 10 },
+    // ISR: Incremental Static Regeneration (60s TTL)
+    '/posts/**':      { isr: 60 },
+    // Redirect
+    '/old-demo':      { redirect: '/' },
+    // Custom response headers
+    '/api/**':        { headers: { 'x-powered-by': 'Nitro' } },
+  },
 
-  // Nitro (server engine) configuration
+  // ── Nitro (server engine) ─────────────────────────────────────────────────
   nitro: {
-    // Enable experimental features
+    // Nøgle/værdi storage backends
+    storage: {
+      // 'data' er driver-aliasset – bruges som useStorage('data')
+      data: { driver: 'memory' },
+    },
   },
 })

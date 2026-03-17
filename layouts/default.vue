@@ -1,19 +1,36 @@
 <template>
-  <!-- Layout: default.vue bruges automatisk af alle sider medmindre andet angives -->
   <div class="layout-wrapper">
+    <!--
+      NuxtLoadingIndicator: Indbygget loading-bar øverst på siden.
+      Vises automatisk ved navigation mellem sider.
+      Kan tilpasses med color, height, duration props.
+    -->
+    <NuxtLoadingIndicator color="#00dc82" :height="3" />
+
+    <!--
+      NuxtRouteAnnouncer: Tilgængelighed (a11y).
+      Annoncerer side-skift til screen readers.
+    -->
+    <NuxtRouteAnnouncer />
+
     <AppNavBar />
+
     <main class="main-content">
       <div class="container">
-        <!-- slot: her indsættes sidens indhold -->
         <slot />
       </div>
     </main>
+
     <footer class="site-footer">
-      <div class="container">
-        <p>
-          Bygget med <strong>Nuxt 3</strong> · Layout: <code>default.vue</code> ·
-          <NuxtLink to="/layouts-demo">Se layouts-demo</NuxtLink>
-        </p>
+      <div class="container footer-inner">
+        <span>Bygget med <strong>Nuxt 3</strong> · Layout: <code>default.vue</code></span>
+        <span class="footer-links">
+          <NuxtLink to="/layouts-demo">Layouts</NuxtLink>
+          ·
+          <NuxtLink to="/ui-features">UI Features</NuxtLink>
+          ·
+          <NuxtLink external to="https://nuxt.com/docs" target="_blank">Nuxt Docs ↗</NuxtLink>
+        </span>
       </div>
     </footer>
   </div>
@@ -25,15 +42,22 @@
 .site-footer {
   border-top: 1px solid var(--color-border);
   padding: 1rem 0;
-  text-align: center;
   color: var(--color-text-dim);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+}
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 .site-footer strong { color: var(--color-primary); }
 .site-footer code {
   background: var(--color-surface-2);
   padding: 0.1rem 0.4rem;
   border-radius: 4px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
+.footer-links { display: flex; gap: 0.5rem; align-items: center; }
 </style>
